@@ -3,274 +3,523 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skills Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <title>Netflix Clone</title>
     <style>
-        .skill-bar {
-            transition: width 1.5s ease-in-out;
+        :root {
+            --netflix-red: #e50914;
+            --netflix-dark: #141414;
+            --netflix-gray: #303030;
+            --netflix-light: #f3f3f3;
         }
-        .skill-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
         }
-        .filter-btn.active {
-            background-color: #3b82f6;
+
+        body {
+            background-color: var(--netflix-dark);
             color: white;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+            z-index: 100;
+            transition: background-color 0.3s;
+        }
+
+        .header.scrolled {
+            background-color: var(--netflix-dark);
+        }
+
+        .header-logo {
+            height: 40px;
+        }
+
+        .nav-main {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #b3b3b3;
+        }
+
+        .nav-secondary {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-icon {
+            color: white;
+            cursor: pointer;
+        }
+
+        .profile {
+            height: 30px;
+            border-radius: 4px;
+        }
+
+        .hero {
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            margin-bottom: 50px;
+        }
+
+        .hero-banner {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .hero-content {
+            position: absolute;
+            bottom: 25%;
+            left: 50px;
+            max-width: 600px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero-description {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .hero-button {
+            padding: 8px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .play-button {
+            background-color: white;
+        }
+
+        .info-button {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+
+        .row {
+            padding: 0 50px;
+            margin-bottom: 30px;
+        }
+
+        .row-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .row-content {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            scrollbar-width: none;
+            padding-bottom: 20px;
+        }
+
+        .row-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .row-item {
+            min-width: 220px;
+            height: 120px;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .row-item:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .row-item-large {
+            min-width: 400px;
+            height: 225px;
+        }
+
+        .row-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--netflix-gray);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+            z-index: 10;
+        }
+
+        .modal-video-container {
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 aspect ratio */
+            position: relative;
+            background-color: black;
+        }
+
+        .modal-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .modal-info {
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-button {
+            padding: 6px 16px;
+            border-radius: 4px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-play {
+            background-color: white;
+        }
+
+        .modal-add {
+            background-color: var(--netflix-gray);
+            color: white;
+            border: 1px solid gray;
+        }
+
+        .modal-details {
+            color: var(--netflix-light);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .modal-description {
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .cast {
+            color: #777;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+
+            .hero-content {
+                left: 20px;
+                right: 20px;
+            }
+
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .hero-description {
+                font-size: 16px;
+            }
+
+            .row {
+                padding: 0 20px;
+            }
+
+            .row-item {
+                min-width: 150px;
+                height: 85px;
+            }
+
+            .row-item-large {
+                min-width: 300px;
+                height: 170px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 24px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .row-item {
+                min-width: 120px;
+                height: 70px;
+            }
+
+            .row-item-large {
+                min-width: 220px;
+                height: 135px;
+            }
         }
     </style>
 </head>
-<body class="bg-gray-50 font-sans">
-    <div class="container mx-auto px-4 py-12 max-w-6xl">
-        <div class="text-center mb-16 animate_animated animate_fadeIn">
-            <h1 class="text-4xl font-bold text-gray-800 mb-3">Technical Skills Dashboard</h1>
-            <p class="text-gray-600 max-w-2xl mx-auto">
-                Interactive visualization of my technical skill set with proficiency levels and category filtering
-            </p>
+<body>
+    <header class="header">
+        <img class="header-logo" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/320e0b60-0d3a-49eb-887a-f3575284d227.png" alt="Netflix logo in white text on black background" />
+        <nav class="nav-main">
+            <a href="#" class="nav-link">Home</a>
+            <a href="#" class="nav-link">TV Shows</a>
+            <a href="#" class="nav-link">Movies</a>
+            <a href="#" class="nav-link">New & Popular</a>
+            <a href="#" class="nav-link">My List</a>
+        </nav>
+        <div class="nav-secondary">
+            <div class="search-icon">[Search Icon]</div>
+            <img class="profile" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9a00e93b-03a0-4dbf-a9cd-604290f91021.png" alt="User profile icon with gradient background" />
         </div>
+    </header>
 
-        <div class="flex flex-wrap justify-center gap-3 mb-12 animate_animated animate_fadeInUp">
-            <button class="filter-btn active px-4 py-2 rounded-full border border-gray-200 bg-white shadow-sm" data-category="all">All Skills</button>
-            <button class="filter-btn px-4 py-2 rounded-full border border-gray-200 bg-white shadow-sm" data-category="frontend">Frontend</button>
-            <button class="filter-btn px-4 py-2 rounded-full border border-gray-200 bg-white shadow-sm" data-category="backend">Backend</button>
-            <button class="filter-btn px-4 py-2 rounded-full border border-gray-200 bg-white shadow-sm" data-category="database">Database</button>
-            <button class="filter-btn px-4 py-2 rounded-full border border-gray-200 bg-white shadow-sm" data-category="devops">DevOps</button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate_animated animate_fadeIn">
-            <!-- Frontend Skills -->
-            <div class="skill-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-all duration-300" data-category="frontend">
-                <div class="flex items-center mb-4">
-                    <img src="https://placehold.co/40x40/3b82f6/FFFFFF?text=FE" alt="Modern frontend development icon with blue background and white 'FE' text" class="mr-3">
-                    <h3 class="text-xl font-semibold text-gray-800">Frontend Development</h3>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">React</span>
-                        <span class="text-gray-500">90%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-blue-500 h-2.5 rounded-full" style="width: 90%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">JavaScript</span>
-                        <span class="text-gray-500">95%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-blue-500 h-2.5 rounded-full" style="width: 95%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">HTML/CSS</span>
-                        <span class="text-gray-500">98%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-blue-500 h-2.5 rounded-full" style="width: 98%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Tailwind CSS</span>
-                        <span class="text-gray-500">85%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-blue-500 h-2.5 rounded-full" style="width: 85%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Backend Skills -->
-            <div class="skill-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-all duration-300" data-category="backend">
-                <div class="flex items-center mb-4">
-                    <img src="https://placehold.co/40x40/10b981/FFFFFF?text=BE" alt="Backend development icon with green background and white 'BE' text" class="mr-3">
-                    <h3 class="text-xl font-semibold text-gray-800">Backend Development</h3>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Node.js</span>
-                        <span class="text-gray-500">88%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-green-500 h-2.5 rounded-full" style="width: 88%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Python</span>
-                        <span class="text-gray-500">92%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-green-500 h-2.5 rounded-full" style="width: 92%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Java</span>
-                        <span class="text-gray-500">80%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-green-500 h-2.5 rounded-full" style="width: 80%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">REST APIs</span>
-                        <span class="text-gray-500">90%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-green-500 h-2.5 rounded-full" style="width: 90%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Database Skills -->
-            <div class="skill-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-all duration-300" data-category="database">
-                <div class="flex items-center mb-4">
-                    <img src="https://placehold.co/40x40/ef4444/FFFFFF?text=DB" alt="Database icon with red background and white 'DB' text" class="mr-3">
-                    <h3 class="text-xl font-semibold text-gray-800">Database</h3>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">MySQL</span>
-                        <span class="text-gray-500">85%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-red-500 h-2.5 rounded-full" style="width: 85%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">MongoDB</span>
-                        <span class="text-gray-500">78%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-red-500 h-2.5 rounded-full" style="width: 78%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">PostgreSQL</span>
-                        <span class="text-gray-500">82%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-red-500 h-2.5 rounded-full" style="width: 82%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Redis</span>
-                        <span class="text-gray-500">75%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-red-500 h-2.5 rounded-full" style="width: 75%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- DevOps Skills -->
-            <div class="skill-card bg-white p-6 rounded-xl shadow-md border border-gray-100 transition-all duration-300" data-category="devops">
-                <div class="flex items-center mb-4">
-                    <img src="https://placehold.co/40x40/f97316/FFFFFF?text=DO" alt="DevOps icon with orange background and white 'DO' text" class="mr-3">
-                    <h3 class="text-xl font-semibold text-gray-800">DevOps</h3>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Docker</span>
-                        <span class="text-gray-500">80%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-orange-500 h-2.5 rounded-full" style="width: 80%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">Kubernetes</span>
-                        <span class="text-gray-500">70%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-orange-500 h-2.5 rounded-full" style="width: 70%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">AWS</span>
-                        <span class="text-gray-500">75%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-orange-500 h-2.5 rounded-full" style="width: 75%"></div>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-gray-700">CI/CD</span>
-                        <span class="text-gray-500">82%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                        <div class="skill-bar bg-orange-500 h-2.5 rounded-full" style="width: 82%"></div>
-                    </div>
-                </div>
+    <section class="hero">
+        <img class="hero-banner" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fe0758d0-b172-4f50-8dfb-112ad63bd6ef.png" alt="Action movie scene with special effects and main hero in futuristic city setting" />
+        <div class="hero-content">
+            <h1 class="hero-title">The Ultimate Adventure</h1>
+            <p class="hero-description">In a world on the brink of collapse, one hero must rise against impossible odds to save humanity from an ancient threat that has returned after centuries of silence.</p>
+            <div class="hero-buttons">
+                <button class="hero-button play-button">▶ Play</button>
+                <button class="hero-button info-button">ℹ More Info</button>
             </div>
         </div>
+    </section>
 
-        <div class="mt-16 text-center text-gray-500 text-sm animate_animated animate_fadeIn">
-            <p>This interactive dashboard demonstrates modern frontend development skills including responsive design, animations, and dynamic filtering.</p>
+    <section class="row">
+        <h2 class="row-title">Popular on Netflix</h2>
+        <div class="row-content">
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b7b6d6f4-0f99-496e-a678-59eabc6540fa.png" alt="Sci-fi movie poster featuring futuristic cityscape" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/65a4bd1d-bb5a-41b1-b916-b4be11299249.png" alt="Drama series poster with intense character close-up" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7f2c94f8-d12d-47fe-93df-50be145979b7.png" alt="Comedy show poster with group of friends in humorous pose" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/348f625b-eaaf-411c-bbe0-94f01bcaa0ff.png" alt="Thriller movie poster with shadowy figure in dark alley" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/713770be-ae96-4dee-9201-16839d85214c.png" alt="Romantic movie poster with couple embracing at sunset" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0046ab37-d4d0-42b7-a21d-03c3f22217e5.png" alt="Anime series poster with colorful characters in action" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6505678a-64a4-4500-a308-4e07688474ed.png" alt="Documentary poster about wildlife in the Amazon" />
+            </div>
+        </div>
+    </section>
+
+    <section class="row">
+        <h2 class="row-title">Trending Now</h2>
+        <div class="row-content">
+            <div class="row-item row-item-large">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c4f78926-ee30-4db4-9801-b2e7bf301ab8.png" alt="Blockbuster fantasy movie with dragons and medieval setting" />
+            </div>
+            <div class="row-item row-item-large">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/776770cc-e787-4e5c-81e0-9e49bc47ade3.png" alt="Popular crime series with detective duo investigating murder" />
+            </div>
+            <div class="row-item row-item-large">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1e2f9ae4-1119-49b3-8014-635630b9dfde.png" alt="Hit romantic comedy about unexpected love triangle" />
+            </div>
+            <div class="row-item row-item-large">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6feead78-0913-4d3b-9881-945666a5e560.png" alt="Suspenseful thriller with hacker protagonist in digital world" />
+            </div>
+            <div class="row-item row-item-large">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8e79a4a2-0fe4-4f1f-947e-629691576994.png" alt="Historical drama about political intrigue in royal court" />
+            </div>
+        </div>
+    </section>
+
+    <section class="row">
+        <h2 class="row-title">My List</h2>
+        <div class="row-content">
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b10334c7-0c30-4703-b6b2-267e6aafdd4c.png" alt="Favorite sci-fi series about space exploration" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/68c50099-85ec-46d1-93e9-4afcd25d12d7.png" alt="Documentary about marine life in deep ocean" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1e82b6b3-530f-4dc1-bc30-83ff59a23b75.png" alt="Dystopian future series about survival in barren world" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9b07fade-7067-428b-9339-019b57f472d6.png" alt="Stand-up comedy special from popular comedian" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ca1cb22f-3750-429d-b1f2-ed254237331a.png" alt="Animated family movie with colorful characters" />
+            </div>
+        </div>
+    </section>
+
+    <section class="row">
+        <h2 class="row-title">Continue Watching</h2>
+        <div class="row-content">
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ef9d7c6d-a036-4cdb-8848-bb87d95e8177.png" alt="Crime drama series paused at episode 5 with timestamp indicator" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f2d0c5e6-8632-472f-911a-ff779e3f00b4.png" alt="Sci-fi movie paused at 45 minutes with progress bar visible" />
+            </div>
+            <div class="row-item">
+                <img class="row-img" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/18c93da3-5efa-4b3b-a8fc-591f2b1fbe2d.png" alt="Documentary about ancient Egypt partially watched" />
+            </div>
+        </div>
+    </section>
+
+    <div class="modal">
+        <div class="modal-content">
+            <button class="modal-close">✕</button>
+            <div class="modal-video-container">
+                <video class="modal-video" controls>
+                    <source src="" type="video/mp4">
+                </video>
+            </div>
+            <div class="modal-info">
+                <h3 class="modal-title">Movie Title</h3>
+                <div class="modal-buttons">
+                    <button class="modal-button modal-play">▶ Play</button>
+                    <button class="modal-button modal-add">+ My List</button>
+                </div>
+                <div class="modal-details">
+                    <span>98% Match</span>
+                    <span>2023</span>
+                    <span>2h 15m</span>
+                </div>
+                <p class="modal-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam auctor, nisi eget varius ultrices, tortor risus tincidunt ex, vitae ultricies lorem mi nec nisi.</p>
+                <p class="cast"><strong>Cast:</strong> Actor One, Actress Two, Supporting Actor Three</p>
+            </div>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize animation for skill bars
-            const skillBars = document.querySelectorAll('.skill-bar');
-            skillBars.forEach(bar => {
-                // Capture the original width before setting it to 0 for animation
-                const originalWidth = bar.style.width;
-                bar.style.width = '0';
-                // Set a slight delay for staggered animation
-                setTimeout(() => {
-                    bar.style.width = originalWidth;
-                }, 100);
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Modal functionality
+        const modal = document.querySelector('.modal');
+        const modalClose = document.querySelector('.modal-close');
+        const rowItems = document.querySelectorAll('.row-item');
+
+        // Open modal when clicking on any row item
+        rowItems.forEach(item => {
+            item.addEventListener('click', () => {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
             });
+        });
 
-            // Filter functionality
-            const filterButtons = document.querySelectorAll('.filter-btn');
-            const skillCards = document.querySelectorAll('.skill-card');
+        // Close modal
+        modalClose.addEventListener('click', () => {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        });
 
-            filterButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    // Update active state of buttons
-                    filterButtons.forEach(btn => btn.classList.remove('active'));
-                    button.classList.add('active');
-
-                    const filter = button.dataset.category;
-
-                    // Filter cards
-                    skillCards.forEach(card => {
-                        if (filter === 'all' || card.dataset.category === filter) {
-                            card.style.display = 'block';
-                            card.classList.add('animate_animated', 'animate_fadeIn');
-                        } else {
-                            card.style.display = 'none';
-                        }
-                    });
-                });
-            });
-
-            // Add hover animation class
-            skillCards.forEach(card => {
-                card.addEventListener('mouseenter', () => {
-                    card.classList.add('animate_animated', 'animate_pulse');
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    setTimeout(() => {
-                        card.classList.remove('animate_animated', 'animate_pulse');
-                    }, 300);
-                });
-            });
+        // Close modal when clicking outside of content
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
         });
     </script>
 </body>
 </html>
+
